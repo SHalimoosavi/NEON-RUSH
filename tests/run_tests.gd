@@ -11,7 +11,7 @@ var _passed: int = 0
 var _failed: int = 0
 
 func _initialize() -> void:
-	_run_all()
+	call_deferred("_run_all")
 
 func _run_all() -> void:
 	var service = SaveServiceScript.new()
