@@ -32,12 +32,12 @@ jobs:
           SUMS_URL="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .browser_download_url' release.json)"
           test -n "$ASSET_URL"
           test -n "$SUMS_URL"
-          curl --fail --silent --show-error --location "$ASSET_URL" -o godot.zip
+          curl --fail --silent --show-error --location "$ASSET_URL" -o "$ASSET"
           curl --fail --silent --show-error --location "$SUMS_URL" -o SHA512-SUMS.txt
           grep -F "$ASSET" SHA512-SUMS.txt > godot.sha512
           test -s godot.sha512
           sha512sum --check godot.sha512
-          unzip -q godot.zip -d godot-bin
+          unzip -q "$ASSET" -d godot-bin
           GODOT_BIN="$(find godot-bin -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
           test -n "$GODOT_BIN"
           chmod +x "$GODOT_BIN"
