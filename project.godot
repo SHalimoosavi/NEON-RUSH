@@ -4,7 +4,13 @@ config_version=5
 config/name="NEON RUSH: Cyber City"
 config/description="A futuristic 3D arcade racing game for Android."
 run/main_scene="res://game/scenes/boot.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.7")
+
+[autoload]
+GameConfig="*res://game/core/game_config.gd"
+Logger="*res://game/core/logger.gd"
+SaveService="*res://game/core/save_service.gd"
+SettingsService="*res://game/core/settings_service.gd"
 
 [display]
 window/size/viewport_width=1280
