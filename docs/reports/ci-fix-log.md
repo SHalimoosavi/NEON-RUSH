@@ -4,6 +4,6 @@ No GitHub Actions runs have been inspected yet. The validation workflow is writt
 
 | Round | Workflow run URL | Result | Cause | Fix commit |
 |---|---|---|---|---|
-| 1 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49317519935 | Failed | Download saved as godot.zip but checksum manifest referenced Godot_v4.7.2-stable_linux.x86_64.zip; sha512sum could not open the manifest-named file. | Fix commit follows |
+| 1 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49317519935; https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49317584914 | Failed | Checksum manifest named the original Godot asset, but the workflow had saved it as godot.zip. | 6ccb5bac4ea6db65690cb8a762d73a0e7a0903b7 |
 
-Maximum repair rounds: six. Each repair must be a new commit; never force-push.
+Additional transient download failures were observed in https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49317575162 and https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49317613266 (curl HTTP 403 from the release asset endpoint). The workflow now retries downloads. Maximum repair rounds: six. Each repair must be a new commit; never force-push.
