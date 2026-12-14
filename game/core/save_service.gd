@@ -14,27 +14,27 @@ func _backup_path() -> String:
 func _temp_path() -> String:
 	return save_file_path + ".tmp"
 
-func _canonicalize(value: Variant) -> Variant:
+func _canonical_json(value: Variant) -> String:
 	if value is Dictionary:
 		var keys: Array = value.keys()
 		keys.sort()
-		var ordered: Dictionary = {}
+		var parts: PackedStringArray = PackedStringArray()
 		for key in keys:
-			ordered[str(key)] = _canonicalize(value[key])
-		return ordered
+			parts.append(JSON.stringify(str(key)) + ":" + _canonical_json(value[key]))
+		return "{" + ",".join(parts) + "}"
 	if value is Array:
-		var ordered_array: Array = []
+		var array_parts: PackedStringArray = PackedStringArray()
 		for item in value:
-			ordered_array.append(_canonicalize(item))
-		return ordered_array
-	return value
+			array_parts.append(_canonical_json(item))
+		return "[" + ",".join(array_parts) + "]"
+	return JSON.stringify(value)
 
 func _checksum(value: Variant) -> String:
 	var context := HashingContext.new()
 	var start_error: Error = context.start(HashingContext.HASH_SHA256)
 	if start_error != OK:
 		return ""
-	context.update(JSON.stringify(_canonicalize(value)).to_utf8_buffer())
+	context.update(_canonical_json(value).to_utf8_buffer())
 	return context.finish().hex_encode()
 
 func save_data(data: Dictionary) -> bool:
