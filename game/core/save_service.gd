@@ -1,5 +1,6 @@
 extends Node
 
+const GameConfigScript = preload("res://game/core/game_config.gd")
 const DEFAULT_SAVE_PATH: String = "user://save.json"
 var save_file_path: String = DEFAULT_SAVE_PATH
 var last_error: String = ""
@@ -24,7 +25,7 @@ func _checksum(value: Variant) -> String:
 func save_data(data: Dictionary) -> bool:
 	last_error = ""
 	var payload: Dictionary = data.duplicate(true)
-	var envelope := {"schema_version": GameConfig.SAVE_SCHEMA_VERSION, "payload": payload, "checksum": _checksum(payload)}
+	var envelope := {"schema_version": GameConfigScript.SAVE_SCHEMA_VERSION, "payload": payload, "checksum": _checksum(payload)}
 	var file := FileAccess.open(_temp_path(), FileAccess.WRITE)
 	if file == null:
 		last_error = "Cannot open temporary save file: %s" % error_string(FileAccess.get_open_error())
