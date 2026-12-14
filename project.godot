@@ -1,0 +1,27 @@
+config_version=5
+
+[application]
+config/name="NEON RUSH: Cyber City"
+config/description="A futuristic 3D arcade racing game for Android."
+run/main_scene="res://game/scenes/boot.tscn"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+GameConfig="*res://game/core/game_config.gd"
+Logger="*res://game/core/logger.gd"
+SaveService="*res://game/core/save_service.gd"
+SettingsService="*res://game/core/settings_service.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/use_nearest_mipmap_filter=false

@@ -1,0 +1,69 @@
+name: Validate Godot project
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "feature/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Godot 4.7.2 import, tests and repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify pinned Godot release and download official binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="4.7.2-stable"
+          ASSET="Godot_v4.7.2-stable_linux.x86_64.zip"
+          API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/${VERSION}"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 "$API_URL" -o release.json
+          test "$(jq -r '.tag_name' release.json)" = "$VERSION"
+          ASSET_ID="$(jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .id' release.json)"
+          SUMS_ID="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .id' release.json)"
+          test -n "$ASSET_ID"
+          test -n "$SUMS_ID"
+          ASSET_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$ASSET_ID"
+          SUMS_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$SUMS_ID"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$ASSET_API" -o "$ASSET"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$SUMS_API" -o SHA512-SUMS.txt
+          grep -F "$ASSET" SHA512-SUMS.txt > godot.sha512
+          test -s godot.sha512
+          sha512sum --check godot.sha512
+          unzip -q "$ASSET" -d godot-bin
+          GODOT_BIN="$(find godot-bin -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+          GODOT_VERSION="$("$GODOT_BIN" --version)"
+          echo "Pinned Godot version: $GODOT_VERSION"
+          case "$GODOT_VERSION" in
+            4.7.2.stable.official*) ;;
+            *) echo "Unexpected Godot version: $GODOT_VERSION" >&2; exit 1 ;;
+          esac
+
+      - name: Import project headlessly
+        run: '"$GODOT_BIN" --headless --editor --path . --import --quit'
+
+      - name: Run Phase 1 headless tests
+        run: '"$GODOT_BIN" --headless --path . --script res://tests/run_tests.gd'
+
+      - name: Verify settings persistence across separate processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --script res://tests/persistence_write.gd
+          "$GODOT_BIN" --headless --path . --script res://tests/persistence_read.gd
+
+      - name: Validate repository governance
+        run: python3 tools/validate_repo.py
