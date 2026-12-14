@@ -57,3 +57,33 @@ The initial repository contained no Godot project or game implementation to inte
 ## Timing deviation
 
 The original instruction asked for this inspection report to be committed before implementation. Because the initial connector implementation sequence began after the branch write test and the report file was omitted from the first documentation commit, this report was added after the project/services code. This is a recorded process deviation; no existing work or history was discarded.
+
+
+## Final Phase 1 CI evidence (2026-12-14)
+
+The owner explicitly authorized the A5 follow-up after the earlier six repair rounds. The separate-process scripts now preload and instantiate SaveService and SettingsService in each process, set the same dedicated user://phase1_cross_process_save.json path, inject the save service override, and initialize settings explicitly.
+
+- A5 push run: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49326137735 — separate-process write and read both passed; repository validator exposed a self-match in its forbidden-term constants.
+- Final push validation: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49326300645 — SUCCESS.
+- Final pull-request validation: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49326318775 — SUCCESS.
+- Godot 4.7.2 verified download and headless import: PASS.
+- Phase 1 unit tests: 8 passed, 0 failed.
+- A5 separate-process persistence: PASS.
+- Repository governance validator: PASS.
+- Physical-device test: NOT RUN.
+- Android export/package/signing: NOT RUN; no export workflow or signing material was added.
+
+The repository validator now constructs the forbidden identity strings from adjacent literals so its own policy constants are not mistaken for a forbidden association in the file being scanned. The actual scan terms and allowed-report exceptions remain unchanged.
+
+## Current A1-A10 evidence status
+
+- A1 PASS — pinned official Godot 4.7.2 CI binary verified; project headless import passed.
+- A2 PASS — 8/8 Phase 1 tests passed.
+- A3 PASS — repository validator completed successfully.
+- A4 PASS — save/load, checksum mismatch detection with backup fallback, corrupted-main backup fallback, interrupted-write safety, and v0-to-v1 migration tests passed.
+- A5 PASS — settings persisted by one Godot process and restored by a separate process.
+- A6 PASS — final PR validation workflow completed successfully.
+- A7 NOT RUN — Android export deferred; local Android toolchain unavailable and no export workflow added.
+- A8 PASS — repository governance validator completed successfully.
+- A9 PASS — required project/identity/continuity and evidence documentation is present; inspection timing deviation remains recorded above.
+- A10 PASS — physical-device test explicitly recorded as NOT RUN; no device verification claim made.
