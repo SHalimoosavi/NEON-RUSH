@@ -31,7 +31,9 @@ func _run_all() -> void:
 		var file := FileAccess.open(service.save_file_path, FileAccess.READ)
 		var parsed: Dictionary = JSON.parse_string(file.get_as_text())
 		file.close()
-		parsed["payload"]["currency"] = 8
+		var payload: Dictionary = JSON.parse_string(parsed["payload_json"])
+		payload["currency"] = 8
+		parsed["payload_json"] = service._canonical_json(payload)
 		file = FileAccess.open(service.save_file_path, FileAccess.WRITE)
 		file.store_string(JSON.stringify(parsed))
 		file.close()
@@ -56,7 +58,8 @@ func _run_all() -> void:
 	)
 	_test("schema v0 migrates to v1", func() -> bool:
 		var payload := {"currency": 5, "unlocked_cars": [], "settings": {"master_volume": 0.25}}
-		var envelope := {"schema_version": 0, "payload": payload, "checksum": service._checksum(payload)}
+		var payload_json: String = service._canonical_json(payload)
+		var envelope := {"schema_version": 0, "payload_json": payload_json, "checksum": service._checksum_text(payload_json)}
 		var file := FileAccess.open(service.save_file_path, FileAccess.WRITE)
 		file.store_string(JSON.stringify(envelope))
 		file.close()
