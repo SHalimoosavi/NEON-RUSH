@@ -14,12 +14,27 @@ func _backup_path() -> String:
 func _temp_path() -> String:
 	return save_file_path + ".tmp"
 
+func _canonicalize(value: Variant) -> Variant:
+	if value is Dictionary:
+		var keys: Array = value.keys()
+		keys.sort()
+		var ordered: Dictionary = {}
+		for key in keys:
+			ordered[str(key)] = _canonicalize(value[key])
+		return ordered
+	if value is Array:
+		var ordered_array: Array = []
+		for item in value:
+			ordered_array.append(_canonicalize(item))
+		return ordered_array
+	return value
+
 func _checksum(value: Variant) -> String:
 	var context := HashingContext.new()
 	var start_error: Error = context.start(HashingContext.HASH_SHA256)
 	if start_error != OK:
 		return ""
-	context.update(JSON.stringify(value).to_utf8_buffer())
+	context.update(JSON.stringify(_canonicalize(value)).to_utf8_buffer())
 	return context.finish().hex_encode()
 
 func save_data(data: Dictionary) -> bool:
@@ -88,7 +103,7 @@ func _decode_file(path: String) -> Dictionary:
 	var schema: int = int(envelope["schema_version"])
 	if schema == 0:
 		return {"ok": true, "data": _migrate_v0_to_v1(payload), "migrated": true}
-	if schema != GameConfig.SAVE_SCHEMA_VERSION:
+	if schema != GameConfigScript.SAVE_SCHEMA_VERSION:
 		return {"ok": false, "error": "Unsupported save schema version %d" % schema}
 	return {"ok": true, "data": payload, "migrated": false}
 
