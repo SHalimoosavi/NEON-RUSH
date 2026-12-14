@@ -18,7 +18,13 @@ func _run_all() -> void:
 	service.save_file_path = "user://phase1_test_save.json"
 	_cleanup(service)
 	_test("save/load round trip", func() -> bool:
-		return service.save_data({"currency": 42, "settings": {"master_volume": 0.5}}) and int(service.load_data()["data"]["currency"]) == 42
+		var wrote: bool = service.save_data({"currency": 42, "settings": {"master_volume": 0.5}})
+		if not wrote:
+			printerr("SAVE_DIAGNOSTIC: " + service.last_error)
+		var loaded: Dictionary = service.load_data()
+		if not bool(loaded.get("ok", false)):
+			printerr("LOAD_DIAGNOSTIC: " + str(loaded.get("error", "")))
+		return wrote and bool(loaded.get("ok", false)) and int(loaded["data"]["currency"]) == 42
 	)
 	_test("checksum mismatch detected", func() -> bool:
 		service.save_data({"currency": 7})
