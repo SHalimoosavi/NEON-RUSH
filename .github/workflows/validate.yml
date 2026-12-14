@@ -28,12 +28,14 @@ jobs:
           API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/${VERSION}"
           curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 "$API_URL" -o release.json
           test "$(jq -r '.tag_name' release.json)" = "$VERSION"
-          ASSET_URL="$(jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .browser_download_url' release.json)"
-          SUMS_URL="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .browser_download_url' release.json)"
-          test -n "$ASSET_URL"
-          test -n "$SUMS_URL"
-          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 "$ASSET_URL" -o "$ASSET"
-          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 "$SUMS_URL" -o SHA512-SUMS.txt
+          ASSET_ID="$(jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .id' release.json)"
+          SUMS_ID="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .id' release.json)"
+          test -n "$ASSET_ID"
+          test -n "$SUMS_ID"
+          ASSET_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$ASSET_ID"
+          SUMS_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$SUMS_ID"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$ASSET_API" -o "$ASSET"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$SUMS_API" -o SHA512-SUMS.txt
           grep -F "$ASSET" SHA512-SUMS.txt > godot.sha512
           test -s godot.sha512
           sha512sum --check godot.sha512
