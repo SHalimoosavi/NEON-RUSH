@@ -1,0 +1,62 @@
+name: Validate Godot project
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "feature/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Godot 4.7.2 import, tests and repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify pinned Godot release and download official binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="4.7.2-stable"
+          ASSET="Godot_v4.7.2-stable_linux.x86_64.zip"
+          API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/${VERSION}"
+          curl --fail --silent --show-error --location "$API_URL" -o release.json
+          test "$(jq -r '.tag_name' release.json)" = "$VERSION"
+          ASSET_URL="$(jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .browser_download_url' release.json)"
+          SUMS_URL="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .browser_download_url' release.json)"
+          test -n "$ASSET_URL"
+          test -n "$SUMS_URL"
+          curl --fail --silent --show-error --location "$ASSET_URL" -o godot.zip
+          curl --fail --silent --show-error --location "$SUMS_URL" -o SHA512-SUMS.txt
+          grep -F "$ASSET" SHA512-SUMS.txt > godot.sha512
+          test -s godot.sha512
+          sha512sum --check godot.sha512
+          unzip -q godot.zip -d godot-bin
+          GODOT_BIN="$(find godot-bin -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+          test "$("$GODOT_BIN" --version)" = "4.7.2.stable.official"
+
+      - name: Import project headlessly
+        run: '"$GODOT_BIN" --headless --editor --path . --import --quit'
+
+      - name: Run Phase 1 headless tests
+        run: '"$GODOT_BIN" --headless --path . --script res://tests/run_tests.gd'
+
+      - name: Verify settings persistence across separate processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --script res://tests/persistence_write.gd
+          "$GODOT_BIN" --headless --path . --script res://tests/persistence_read.gd
+
+      - name: Validate repository governance
+        run: python3 tools/validate_repo.py
