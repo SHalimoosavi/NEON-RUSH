@@ -29,18 +29,22 @@ func _canonical_json(value: Variant) -> String:
 		return "[" + ",".join(array_parts) + "]"
 	return JSON.stringify(value)
 
-func _checksum(value: Variant) -> String:
+func _checksum_text(value: String) -> String:
 	var context := HashingContext.new()
 	var start_error: Error = context.start(HashingContext.HASH_SHA256)
 	if start_error != OK:
 		return ""
-	context.update(_canonical_json(value).to_utf8_buffer())
+	context.update(value.to_utf8_buffer())
 	return context.finish().hex_encode()
+
+func _checksum(value: Variant) -> String:
+	return _checksum_text(_canonical_json(value))
 
 func save_data(data: Dictionary) -> bool:
 	last_error = ""
 	var payload: Dictionary = data.duplicate(true)
-	var envelope := {"schema_version": GameConfigScript.SAVE_SCHEMA_VERSION, "payload": payload, "checksum": _checksum(payload)}
+	var payload_json: String = _canonical_json(payload)
+	var envelope := {"schema_version": GameConfigScript.SAVE_SCHEMA_VERSION, "payload_json": payload_json, "checksum": _checksum_text(payload_json)}
 	var file := FileAccess.open(_temp_path(), FileAccess.WRITE)
 	if file == null:
 		last_error = "Cannot open temporary save file: %s" % error_string(FileAccess.get_open_error())
@@ -88,18 +92,24 @@ func _decode_file(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {"ok": false, "error": "Cannot read %s: %s" % [path, error_string(FileAccess.get_open_error())]}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var parser := JSON.new()
+	var parse_error: Error = parser.parse(file.get_as_text())
 	file.close()
-	if not parsed is Dictionary:
-		return {"ok": false, "error": "Save envelope is not a JSON object: " + path}
-	var envelope: Dictionary = parsed
-	if not envelope.has("schema_version") or not envelope.has("payload") or not envelope.has("checksum"):
+	if parse_error != OK or not parser.data is Dictionary:
+		return {"ok": false, "error": "Invalid JSON save envelope at %s: %s" % [path, parser.get_error_message()]}
+	var envelope: Dictionary = parser.data
+	if not envelope.has("schema_version") or not envelope.has("payload_json") or not envelope.has("checksum"):
 		return {"ok": false, "error": "Save envelope is missing required fields: " + path}
-	var payload: Variant = envelope["payload"]
-	if not payload is Dictionary:
-		return {"ok": false, "error": "Save payload is not an object: " + path}
-	if str(envelope["checksum"]) != _checksum(payload):
+	var payload_json: Variant = envelope["payload_json"]
+	if not payload_json is String:
+		return {"ok": false, "error": "Save payload JSON is not a string: " + path}
+	if str(envelope["checksum"]) != _checksum_text(payload_json):
 		return {"ok": false, "error": "SHA-256 checksum mismatch: " + path}
+	var payload_parser := JSON.new()
+	var payload_error: Error = payload_parser.parse(payload_json)
+	if payload_error != OK or not payload_parser.data is Dictionary:
+		return {"ok": false, "error": "Save payload is invalid JSON: " + path}
+	var payload: Dictionary = payload_parser.data
 	var schema: int = int(envelope["schema_version"])
 	if schema == 0:
 		return {"ok": true, "data": _migrate_v0_to_v1(payload), "migrated": true}
