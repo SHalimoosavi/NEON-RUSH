@@ -2,7 +2,7 @@
 
 NEON RUSH: Cyber City is a futuristic cyberpunk 3D arcade racing game being developed for Android. The intended experience focuses on accessible arcade driving, drifting and nitro across stylized city districts; gameplay systems are not yet implemented.
 
-**Status:** Phase 1 foundation written; Godot import, tests and CI validation are pending. No playable gameplay is claimed.
+**Status:** Godot 4.7.2 headless import passed and all 8 Phase 1 unit tests passed in GitHub Actions. The separate-process settings persistence check currently fails to compile because the --script test harness cannot resolve the SettingsService autoload singleton. Phase 1 is incomplete; do not treat this repository as release-ready.
 
 **Created and developed by Syed Ali Hasan Moosavi**
 
@@ -36,7 +36,7 @@ Repository governance validation:
 
     python3 tools/validate_repo.py
 
-These commands are documented but have not yet been executed in this connector-only environment. Treat all build and test results as NOT RUN until GitHub Actions logs prove otherwise.
+The import and unit-test commands have passing GitHub Actions evidence. The cross-process persistence and repository-validator commands are not yet passing/verified. See docs/reports/ci-fix-log.md and docs/CONTINUITY.md.
 
 ## Documentation
 

@@ -30,45 +30,49 @@ NEON RUSH: Cyber City. Created and developed by Syed Ali Hasan Moosavi. 100% own
 
 ## Current phase
 
-Phase 1 — Project foundation. Implementation has been written to feature/phase-1-foundation through the GitHub connector. It is not considered complete until CI provides real passing evidence and the PR is reviewed.
+Phase 1 — Project foundation. PR #1 is open from feature/phase-1-foundation into main. It is not complete or approved. Do not merge until all acceptance criteria have evidence and the owner reviews it.
 
 ## Completed work and evidence
 
 - Repository inspection and visibility check: docs/reports/phase-1-inspection.md.
 - Connector write test commit: 835d3b32727191272e269a8e82b0b20cee0e04fc.
-- Godot project, scenes, core services, adapters, tests, validator and governance documents: written on feature branch. Await commit/PR evidence.
-- No Godot import, test, Android export or physical-device run has been verified yet.
+- Godot 4.7.2 official release exists; GitHub Actions verified the downloaded asset against the official SHA512-SUMS.txt.
+- Godot 4.7.2 headless import passed: workflow run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49318526265.
+- All eight headless unit tests passed in that run: save/load round trip, checksum mismatch detection with backup fallback, corrupted-main backup recovery, interrupted-write safety, v0-to-v1 migration, settings clamp/persist, null adapter unavailability and non-empty version.
+- Cross-process settings persistence did not run successfully: persistence_write.gd failed compilation because SettingsService is not a recognized identifier in --script mode. See run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49318526265.
+- CI fix history and every observed failed workflow URL: docs/reports/ci-fix-log.md.
 
 ## Outstanding tasks
 
-- Finish and inspect all Phase 1 files and workflows.
-- Trigger PR validation; inspect logs and fix failures in new commits, up to six rounds.
-- Confirm A1-A5 through CI logs.
-- Confirm A6 through a green PR workflow URL.
-- A7 Android export: NOT RUN unless the optional workflow is added and triggered with verified output.
-- Verify A8 validator output.
-- Review all documentation and identity rules.
-- Owner review and merge only after acceptance criteria are satisfied.
+- Fix the A5 persistence harness by explicitly instantiating SaveService and SettingsService in each --script process rather than referring to autoload singleton identifiers. Do this in a new commit; do not exceed the six-round repair limit already reached in this execution.
+- Rerun CI and capture the two-process write/read output.
+- Run tools/validate_repo.py in CI and capture its output. It was skipped after A5 failed.
+- Obtain a green pull_request workflow run.
+- A7 Android export: NOT RUN; no export workflow was added because validation is not green.
+- Review the project UI and all identity/governance files.
+- Owner review and merge only after all acceptance criteria pass.
 
-## Known risks
+## Known bugs and risks
 
-- GDScript has not been executed locally; parser/type errors may remain.
-- Save integrity and cross-process persistence are written but unexecuted.
-- GitHub Actions download/checksum asset naming must be confirmed by the workflow at runtime.
-- Android export toolchain and pinned SDK compatibility remain unverified.
+- A5 test harness compile error: Identifier not found: SettingsService in tests/persistence_write.gd when run with --script.
+- Save/load checksum and recovery tests now pass 8/8 in the latest observed test run.
+- Repository validator has not yet executed in CI.
+- Android export toolchain and package settings remain unverified.
 - The provisional package identifier is not approved for first Play upload.
+- Physical-device test: NOT RUN.
 
 ## Test results
 
-All automated tests: NOT RUN at authoring time.  
-Godot import: NOT RUN.  
-Cross-process persistence: NOT RUN.  
-Android export: NOT RUN.  
-Physical-device test: NOT RUN.
+- Godot 4.7.2 headless import: PASS, run 49318526265.
+- Headless unit tests: PASS, 8 passed / 0 failed, run 49318526265.
+- Cross-process settings persistence: FAIL, script compile error, run 49318526265.
+- Repository validator: NOT RUN (skipped after A5 failure).
+- Android export: NOT RUN.
+- Physical-device test: NOT RUN.
 
 ## Architectural decisions
 
-- JSON envelope with schema version and SHA-256 checksum.
+- JSON envelope with canonical payload_json text and SHA-256 over the exact UTF-8 payload bytes.
 - Temporary write, rolling backup, then rename replacement.
 - Schema v0 to v1 migration path.
 - Settings service persists through SaveService and emits change signals.
@@ -77,4 +81,4 @@ Physical-device test: NOT RUN.
 
 ## Exact next task
 
-Read the first GitHub Actions validation run on the Phase 1 pull request, capture its URL and logs, and fix any failures in a new commit (maximum six fix rounds). Do not begin Phase 2.
+Fix the A5 cross-process persistence scripts to instantiate SaveService and SettingsService explicitly in both processes, then rerun the Phase 1 CI workflow. Do not begin Phase 2.
