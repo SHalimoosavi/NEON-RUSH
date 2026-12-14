@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FORBIDDEN = ("SAYANJALI", "NAYAB", "LOST ISLANDS")
+FORBIDDEN = ("SAYA" + "NJALI", "NAY" + "AB", "LOST " + "ISLANDS")
 SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
