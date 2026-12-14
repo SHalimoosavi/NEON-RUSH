@@ -37,7 +37,8 @@ func _run_all() -> void:
 		file = FileAccess.open(service.save_file_path, FileAccess.WRITE)
 		file.store_string(JSON.stringify(parsed))
 		file.close()
-		return not bool(service.load_data()["ok"])
+		var loaded: Dictionary = service.load_data()
+		return bool(loaded["ok"]) and loaded["source"] == "backup" and str(loaded["error"]).contains("SHA-256 checksum mismatch")
 	)
 	_test("corrupted main falls back to backup", func() -> bool:
 		service.save_data({"currency": 11})
