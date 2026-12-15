@@ -19,7 +19,7 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 |---|---|---|
 | A1 validator scans tracked files and has exact allowlist | Written; CI NOT RUN | tools/validate_repo.py |
 | A1 negative self-test injects forbidden text and fake signing filename | Written; CI NOT RUN | tools/test_validate_repo_negative.py |
-| A2 lifecycle API names | Documentation reviewed; no hook found in inspected scripts | docs/decisions/DECISIONS.md |
+| A2 lifecycle API names | Godot 4.7 Node docs verified; menu _notification hook found in game/ui/main_menu.gd | docs/decisions/DECISIONS.md |
 | A3 preset has no keystore path/password | Static source inspection; CI NOT RUN | export_presets.cfg |
 | A3 ignore rules | Static source inspection; CI NOT RUN | .gitignore |
 | A4 attribution and studio line | Updated; CI NOT RUN | README.md, CREDITS.md, docs/IDENTITY.md |
@@ -45,7 +45,7 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 ## Risks and unverified items
 
 - Godot 4.7 docs specify Android platform 35/build-tools 35.0.1/NDK r28b/CMake 3.10.2.4988404. The requested platform 36/build-tools 36.1.0/NDK 29.0.14206865/CMake 3.22.1 appears in Godot 4.8 docs, so 4.7.2 compatibility remains unverified until workflow execution.
-- No lifecycle notification save hook is implemented in the inspected game scripts.
+- Lifecycle save hook exists in game/ui/main_menu.gd; actual Android notification delivery/save behavior remains unverified.
 - AAB bundletool validation is not included without a checksum-verified official bundletool binary; workflow reports AAB structurally unverified.
 - Physical-device behavior is not known until owner testing.
 - Package ID remains provisional and requires owner approval before Play upload.
