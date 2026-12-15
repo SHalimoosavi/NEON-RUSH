@@ -48,7 +48,7 @@ Phase 1.5 branch: feature/phase-1-5-android-export, created from that exact main
 
 ## Phase 1.5 execution status
 
-- Validator tracked-file scope, negative self-test, lifecycle source audit, safe Android preset, ignore rules, attribution and exact next-task checks: CI PASS on current-head push run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641577588 and PR run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641589173 (51 tracked paths; 8/8 tests; A5 separate-process write/read; negative self-test rejects both injected violations).
+- Validator tracked-file scope, negative self-test, lifecycle source audit, safe Android preset, ignore rules, attribution and exact next-task checks: CI PASS on current-head push run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641809167 and PR run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641825143 (51 tracked paths; 8/8 tests; A5 separate-process write/read; negative self-test rejects both injected violations).
 - Lifecycle API documentation audit: PASS at source/documentation level. game/ui/main_menu.gd saves on Godot 4.7 pause, focus-out and Android Back notifications; actual device delivery remains unverified.
 - Android export_presets.cfg: written with provisional package ID and no keystore paths/passwords.
 - .gitignore: covers keystore/jks/p12, Android build, build output, Godot cache and APK/AAB outputs.

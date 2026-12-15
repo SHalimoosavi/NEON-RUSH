@@ -11,19 +11,19 @@
 - export_presets.cfg: absent at inspection; added in this phase.
 - Stale continuity/roadmap/README state found and corrected in this branch.
 
-## Results status before CI
+## Final results
 
-This report must be updated after the pull-request CI run. Do not mark a CI-dependent check PASS without the run URL and log evidence.
+The statuses below are supported by GitHub Actions push and pull-request runs on the final reported branch head. See the cited run URLs and log evidence.
 
 | Area | Status | Evidence |
 |---|---|---|
-| A1 validator scans tracked files and has exact allowlist | PASS | Run 49641589173: `PASS: repository validation completed; 51 tracked paths inspected`; no forbidden associations/signing files/secrets. |
-| A1 negative self-test injects forbidden text and fake signing filename | PASS | Run 49641589173: injected README term and `negative-test.keystore` both logged as expected FAIL detections; self-test ended `PASS: negative self-test confirmed both injected violations are rejected`. |
-| A2 lifecycle API names | PASS | Run 49641589173: lifecycle source/documentation assertion PASS. Godot 4.7 Node class reference confirms values 2015, 2017 and 1007; game/ui/main_menu.gd calls SaveService.save_current(). |
-| A3 preset has no keystore path/password | PASS | Run 49641589173: `PASS: Android export presets contain no keystore path or password`. |
-| A3 ignore rules | PASS | Run 49641589173: `PASS: .gitignore covers Godot cache, signing files, Android/build directories and APK/AAB outputs`. |
-| A4 attribution and studio line | PASS | Run 49641589173: `PASS: creator attribution and exact studio/publisher status are present in README, CREDITS and IDENTITY`. |
-| A5 continuity exact next task | PASS | Run 49641589173: `PASS: continuity records the exact Phase 1.5 next task`. |
+| A1 validator scans tracked files and has exact allowlist | PASS | Run 49641825143: `PASS: repository validation completed; 51 tracked paths inspected`; no forbidden associations/signing files/secrets. |
+| A1 negative self-test injects forbidden text and fake signing filename | PASS | Run 49641825143: injected README term and `negative-test.keystore` both logged as expected FAIL detections; self-test ended `PASS: negative self-test confirmed both injected violations are rejected`. |
+| A2 lifecycle API names | PASS | Run 49641825143: lifecycle source/documentation assertion PASS. Godot 4.7 Node class reference confirms values 2015, 2017 and 1007; game/ui/main_menu.gd calls SaveService.save_current(). |
+| A3 preset has no keystore path/password | PASS | Run 49641825143: `PASS: Android export presets contain no keystore path or password`. |
+| A3 ignore rules | PASS | Run 49641825143: `PASS: .gitignore covers Godot cache, signing files, Android/build directories and APK/AAB outputs`. |
+| A4 attribution and studio line | PASS | Run 49641825143: `PASS: creator attribution and exact studio/publisher status are present in README, CREDITS and IDENTITY`. |
+| A5 continuity exact next task | PASS | Run 49641825143: `PASS: continuity records the exact Phase 1.5 next task`. |
 | B1 JDK 17 setup | Workflow written; NOT RUN | .github/workflows/android-debug-export.yml |
 | B2 SDK package install | Workflow written; NOT RUN; Godot 4.7/4.8 docs discrepancy recorded | docs/decisions/DECISIONS.md |
 | B3 official editor/templates SHA512 | Workflow written; NOT RUN | Android workflow |
@@ -37,9 +37,10 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 
 ## CI evidence to add
 
-- Successful push validation run: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641589173 — SUCCESS on source head 85db7e33463f7ebc890e5bc10ebc64ff6793ac3f.
-- PR validation workflow URL: pending completion of run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641301240.
-- Negative self-test log: pending final run. Earlier validator failures were caused by the three prohibited labels quoted in docs/reports/phase-1-inspection.md:32; that sentence has now been neutralized.
+- Successful push validation: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641809167 — SUCCESS.
+- Successful PR validation: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641825143 — SUCCESS.
+- Both runs tested final branch head f5b18af0bcffb875dca41081ec9235f3b1fc370c.
+- Negative self-test log: PASS. Earlier validator failures were caused by the three prohibited labels quoted in docs/reports/phase-1-inspection.md:32; that sentence has now been neutralized.
 - Android workflow URL: pending owner dispatch.
 - aapt2 output: pending owner dispatch.
 
