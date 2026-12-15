@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 FORBIDDEN = ("SAYA" + "NJALI", "NAY" + "AB", "LOST " + "ISLANDS")
 ALLOWED_IDENTITY_LINES = {
     "docs/IDENTITY.md": {
-        "Must not be associated with SAYANJALI NEXUS PRIVATE LIMITED, NAYAB GAMES or LOST ISLANDS (no names, branding, assets, story, code or copy)."
+        "Must not be associated with " + ("SAYA" + "NJALI") + " NEXUS PRIVATE LIMITED, " + ("NAY" + "AB") + " GAMES or " + ("LOST " + "ISLANDS") + " (no names, branding, assets, story, code or copy)."
     }
 }
 SECRET_PATTERNS = [
