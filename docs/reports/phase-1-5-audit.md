@@ -17,13 +17,13 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 
 | Area | Status | Evidence |
 |---|---|---|
-| A1 validator scans tracked files and has exact allowlist | Written; CI NOT RUN | tools/validate_repo.py |
-| A1 negative self-test injects forbidden text and fake signing filename | Written; CI NOT RUN | tools/test_validate_repo_negative.py |
-| A2 lifecycle API names | Godot 4.7 Node docs verified; menu _notification hook found in game/ui/main_menu.gd | docs/decisions/DECISIONS.md |
-| A3 preset has no keystore path/password | Static source inspection; CI NOT RUN | export_presets.cfg |
-| A3 ignore rules | Static source inspection; CI NOT RUN | .gitignore |
-| A4 attribution and studio line | Updated; CI NOT RUN | README.md, CREDITS.md, docs/IDENTITY.md |
-| A5 continuity exact next task | Updated; CI NOT RUN | docs/CONTINUITY.md |
+| A1 validator scans tracked files and has exact allowlist | PASS | Run 49641287881: `PASS: repository validation completed; 51 tracked paths inspected`; no forbidden associations/signing files/secrets. |
+| A1 negative self-test injects forbidden text and fake signing filename | PASS | Run 49641287881: injected README term and `negative-test.keystore` both logged as expected FAIL detections; self-test ended `PASS: negative self-test confirmed both injected violations are rejected`. |
+| A2 lifecycle API names | PASS | Run 49641287881: lifecycle source/documentation assertion PASS. Godot 4.7 Node class reference confirms values 2015, 2017 and 1007; game/ui/main_menu.gd calls SaveService.save_current(). |
+| A3 preset has no keystore path/password | PASS | Run 49641287881: `PASS: Android export presets contain no keystore path or password`. |
+| A3 ignore rules | PASS | Run 49641287881: `PASS: .gitignore covers Godot cache, signing files, Android/build directories and APK/AAB outputs`. |
+| A4 attribution and studio line | PASS | Run 49641287881: `PASS: creator attribution and exact studio/publisher status are present in README, CREDITS and IDENTITY`. |
+| A5 continuity exact next task | PASS | Run 49641287881: `PASS: continuity records the exact Phase 1.5 next task`. |
 | B1 JDK 17 setup | Workflow written; NOT RUN | .github/workflows/android-debug-export.yml |
 | B2 SDK package install | Workflow written; NOT RUN; Godot 4.7/4.8 docs discrepancy recorded | docs/decisions/DECISIONS.md |
 | B3 official editor/templates SHA512 | Workflow written; NOT RUN | Android workflow |
@@ -37,7 +37,8 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 
 ## CI evidence to add
 
-- PR validation workflow URL: pending final run after the historical-report wording fix.
+- Successful push validation run: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641287881 — SUCCESS on source head 85db7e33463f7ebc890e5bc10ebc64ff6793ac3f.
+- PR validation workflow URL: pending completion of run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641301240.
 - Negative self-test log: pending final run. Earlier validator failures were caused by the three prohibited labels quoted in docs/reports/phase-1-inspection.md:32; that sentence has now been neutralized.
 - Android workflow URL: pending owner dispatch.
 - aapt2 output: pending owner dispatch.

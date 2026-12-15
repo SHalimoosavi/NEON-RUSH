@@ -32,7 +32,9 @@ Every failed push workflow observed during the multi-commit GitHub API update se
 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640934924 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641086683 | FAIL | Godot download step; `curl: (22) The requested URL returned error: 403` repeated after retries | Transient HTTP 403 from official Godot release asset download endpoint. |
 
-The Godot import, all eight unit tests and both separate-process persistence scripts passed in the runs that reached those steps. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
+The final successful push workflow for the Phase 1.5 source head is https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641287881 — SUCCESS. Log evidence: `Godot_v4.7.2-stable_linux.x86_64.zip: OK`; `4.7.2.stable.official.ed1daf0bf`; `PHASE1_TESTS: 8 passed, 0 failed, 8 total`; `A5_WRITE: master_volume=0.37 persisted`; `A5_READ: master_volume=0.37 restored in a separate process`; `PASS: repository validation completed; 51 tracked paths inspected`; and `PASS: negative self-test confirmed both injected violations are rejected`. The negative-test output explicitly logged the injected forbidden README term and fake `negative-test.keystore` as FAIL conditions, then the test itself returned PASS because both were rejected.
+
+The Godot import, all eight unit tests and both separate-process persistence scripts passed in the successful run. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
 
 ## Repair history and current state
 

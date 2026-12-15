@@ -69,6 +69,53 @@ def main() -> int:
                 if term.casefold() in line.casefold():
                     errors.append(f"forbidden association term {term!r} at {name}:{line_no}")
 
+    def read_text_file(relative_path: str) -> str:
+        try:
+            return (ROOT / relative_path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            errors.append(f"required governance file missing or unreadable: {relative_path}")
+            return ""
+
+    lifecycle_script = read_text_file("game/ui/main_menu.gd")
+    lifecycle_decisions = read_text_file("docs/decisions/DECISIONS.md")
+    lifecycle_tokens = (
+        "NOTIFICATION_APPLICATION_PAUSED",
+        "NOTIFICATION_APPLICATION_FOCUS_OUT",
+        "NOTIFICATION_WM_GO_BACK_REQUEST",
+        "SaveService.save_current()",
+    )
+    if all(token in lifecycle_script for token in lifecycle_tokens) and "class_node.html" in lifecycle_decisions:
+        print("PASS: lifecycle notification identifiers and save hook match the documented Godot 4.7 API audit")
+    else:
+        errors.append("lifecycle notification implementation or Godot 4.7 documentation reference is missing")
+
+    presets = read_text_file("export_presets.cfg")
+    if presets and not any(token in presets.casefold() for token in ("keystore/", "godot_android_keystore", "password")):
+        print("PASS: Android export presets contain no keystore path or password")
+    else:
+        errors.append("Android export presets contain a keystore setting/password or are missing")
+
+    ignore_lines = set(read_text_file(".gitignore").splitlines())
+    required_ignores = {".godot/", "*.keystore", "*.jks", "*.p12", "android/build/", "build/", "*.apk", "*.aab"}
+    missing_ignores = sorted(required_ignores - ignore_lines)
+    if missing_ignores:
+        errors.append("required .gitignore entries are missing: " + ", ".join(missing_ignores))
+    else:
+        print("PASS: .gitignore covers Godot cache, signing files, Android/build directories and APK/AAB outputs")
+
+    for relative_path in ("README.md", "CREDITS.md", "docs/IDENTITY.md"):
+        identity_text = read_text_file(relative_path)
+        if "Syed Ali Hasan Moosavi" not in identity_text or "Studio/publisher: not assigned" not in identity_text:
+            errors.append(f"creator attribution or studio status is missing: {relative_path}")
+    if not any("creator attribution or studio status is missing" in item for item in errors):
+        print("PASS: creator attribution and exact studio/publisher status are present in README, CREDITS and IDENTITY")
+
+    continuity = read_text_file("docs/CONTINUITY.md")
+    if "## Exact next task" in continuity and "Actions > Android debug export" in continuity and "feature/phase-1-5-android-export" in continuity:
+        print("PASS: continuity records the exact Phase 1.5 next task")
+    else:
+        errors.append("continuity does not name the exact Phase 1.5 next task")
+
     if errors:
         for error in errors:
             print("FAIL:", error)
