@@ -37,8 +37,8 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 
 ## CI evidence to add
 
-- PR validation workflow URL: pending.
-- Negative self-test log: pending.
+- PR validation workflow URL: pending final run after the historical-report wording fix.
+- Negative self-test log: pending final run. Earlier validator failures were caused by the three prohibited labels quoted in docs/reports/phase-1-inspection.md:32; that sentence has now been neutralized.
 - Android workflow URL: pending owner dispatch.
 - aapt2 output: pending owner dispatch.
 

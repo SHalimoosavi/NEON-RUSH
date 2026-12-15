@@ -6,20 +6,42 @@
 - Base: main at 21ff9ee04dde647ac7313f9cd2649466b1bbd90c
 - Android workflow: written, not triggered by the GitHub integration.
 - Workflow dispatch capability: unavailable in the connected GitHub actions toolset.
-- Failed Android export run URLs: none; no Android export run has been started.
+- Failed Android export run URLs: none; no Android export workflow run has been started.
 - APK/AAB: NOT RUN.
 - aapt2 output: NOT RUN.
 - Device test: NOT RUN - awaiting owner.
 
 The owner can trigger the workflow using: Actions tab > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
 
-## Repair history
+## PR validation CI failures
 
-No Android export repair rounds have been run. The six-round limit applies if the owner later authorizes a repair loop. Record every failed workflow URL, exact failing step and evidence-backed cause below; do not invent failures or causes.
+Every failed push workflow observed during the multi-commit GitHub API update sequence is recorded below. The failures were not Android export runs.
 
-| Round | Workflow run URL | Failed step / log evidence | Cause | Fix commit |
+| Workflow run | Result | Observed failing step and log evidence | Cause |
+|---|---|---|---|
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640667549 | FAIL | Godot download step; `curl: (22) The requested URL returned error: 403` repeated after retries | Transient HTTP 403 from official Godot release asset download endpoint. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640687545 | FAIL | Validator log: `FAIL: forbidden association term` for three prohibited labels at docs/reports/phase-1-inspection.md:32 | Historical inspection report quoted the prohibited labels. The new exact-line allowlist intentionally did not exempt that report. The report sentence is being neutralized rather than restoring the broad exception. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640749490 | FAIL | Godot download step; repeated `curl: (22) ... 403` | Transient HTTP 403 from official Godot release asset download endpoint. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640761457 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640772324 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640795682 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640882778 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640894946 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640903555 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640911020 | FAIL | Godot download step; repeated `curl: (22) ... 403` | Transient HTTP 403 from official Godot release asset download endpoint. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640934924 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+
+The Godot import, all eight unit tests and both separate-process persistence scripts passed in the runs that reached those steps. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
+
+## Repair history and current state
+
+The historical report sentence has been rewritten to describe the scan without reproducing prohibited labels. The validator retains a single exact allowlisted identity-rule sentence in docs/IDENTITY.md; the broad inspection-report exception was not restored.
+
+No Android export repair rounds have been run. The six-round repair limit applies if an Android export run is later triggered and fails. Record every Android workflow run URL, exact failing step and cause below.
+
+| Android export round | Workflow run URL | Failed step / log evidence | Cause | Fix commit |
 |---|---|---|---|---|
-| None | None | No workflow run exists | Workflow written, not triggered | None |
+| None | None | No Android workflow run exists | Workflow written, not triggered | None |
 
 ## Artifact safety
 
