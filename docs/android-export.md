@@ -1,30 +1,39 @@
-# Android export readiness
+# Android export proof
 
-Status: NOT RUN. The connector-only execution environment cannot execute Godot, Java, Android SDK tools or export templates. The optional Android export workflow is intentionally deferred until the required validation workflow is green.
+## Current status
 
-## Required prerequisites
+Workflow written, not triggered. APK/AAB export: NOT RUN. Physical-device test: NOT RUN - awaiting owner.
 
-- Godot 4.7.2 stable editor/standard binary.
-- Matching Godot 4.7.2 Android export templates.
-- A JDK version supported by the pinned Godot 4.7 Android export documentation.
-- Android SDK platform 36.
-- Android build-tools 36.1.0.
-- Android NDK 29 (select the exact installed 29.x revision documented for the pinned Godot build).
-- Android command-line tools and sdkmanager.
+The workflow is .github/workflows/android-debug-export.yml. It is manually triggered only; it does not run on push or pull request. If the GitHub integration cannot dispatch it, use Actions > Android debug export > Run workflow and select feature/phase-1-5-android-export.
 
-## SDK setup command template
+## Toolchain and documented discrepancy
 
-After installing Android command-line tools and setting ANDROID_HOME, inspect available packages and install the required platform/build tools:
+Godot 4.7's Android export documentation recommends OpenJDK 17 and lists Android platform 35, build-tools 35.0.1, NDK r28b (28.1.13356709) and CMake 3.10.2.4988404. Godot 4.8 documentation lists platform 36, build-tools 36.1.0, NDK 29.0.14206865 and CMake 3.22.1.
 
-    sdkmanager --list
-    sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+The project has a locked targetSdk 36 and the owner requested platform 36/build-tools 36.1.0/NDK 29.x. The workflow installs platform 36, build-tools 36.1.0, NDK 29.0.14206865 and CMake 3.22.1 with JDK 17. The newer package set is documented by Godot 4.8, not by the pinned Godot 4.7 page. Its compatibility with Godot 4.7.2 must be established by a successful export run; it is not assumed.
 
-Select the exact NDK 29 revision shown as supported by the pinned Godot 4.7 export documentation, then install it using:
+## Workflow design
 
-    sdkmanager "ndk;<verified-29.x-revision>"
+- Downloads the official Godot 4.7.2 Linux editor and matching standard export templates from godotengine/godot-builds.
+- Verifies both downloads against the release's official SHA512-SUMS.txt.
+- Installs templates into the 4.7.2.stable export-template directory.
+- Configures Java SDK and Android SDK paths in headless editor settings.
+- Generates a temporary CI keystore in runner temp with a random, masked password.
+- Installs the Android Gradle build template as part of the first export.
+- Exports a Gradle debug APK and a release-mode AAB signed with the disposable CI key.
+- Uses aapt2 to print and assert APK package name, version, min SDK, target SDK and arm64-v8a ABI.
+- Checks AAB ZIP integrity and expected base manifest/ABI entries. Unless a checksum-verified official bundletool is later added, it reports: **AAB structurally unverified**.
+- Uploads both outputs as artifacts named with the source commit SHA, retained for seven days.
+- Does not use repository secrets or persist signing material.
 
-Install matching Android export templates from the Godot 4.7.2 editor's export-template manager or the official 4.7.2 template package. Do not substitute templates from another Godot version.
+## Artifact warning
 
-The provisional package ID is io.github.shalimoosavi.neonrush; owner approval is required before first Play upload. No signing credentials or keystores are stored in this repository. Generate debug signing material only in a disposable CI job. Release signing remains out of scope.
+These are debug/throwaway-signed test artifacts only. The AAB is not a production release and must never be uploaded to Play Console. The temporary keystore is not uploaded or committed. No release keystore or production signing identity is created.
 
-No Android export workflow has been added or triggered. A7 remains NOT RUN.
+## Presets
+
+export_presets.cfg contains two presets using the Gradle build path:
+- Android APK: export format 0, debug export.
+- Android AAB: export format 1, release-mode export.
+
+Both use provisional package ID io.github.shalimoosavi.neonrush, min SDK 24, target SDK 36 and arm64-v8a only. The preset contains no keystore path or password. Final package ID remains an owner decision before any Play upload.
