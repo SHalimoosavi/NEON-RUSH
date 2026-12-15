@@ -44,7 +44,7 @@ This report must be updated after the pull-request CI run. Do not mark a CI-depe
 
 ## Risks and unverified items
 
-- Godot 4.7 docs specify Android platform 35/build-tools 35.0.1/NDK r28b/CMake 3.10.2.4988404. The requested platform 36/build-tools 36.1.0/NDK 29.0.14206865/CMake 3.22.1 appears in Godot 4.8 docs, so 4.7.2 compatibility remains unverified until workflow execution.
+- Godot 4.7 docs specify Android platform 35/build-tools 35.0.1/NDK 28.1.13356709/CMake 3.10.2.4988404. The workflow uses the documented NDK/CMake and installs platform 36/build-tools 36.1.0 as additional packages for targetSdk 36; that newer platform/build-tools combination appears in Godot 4.8 docs. Godot 4.7.2 compatibility remains unverified until workflow execution.
 - Lifecycle save hook exists in game/ui/main_menu.gd; actual Android notification delivery/save behavior remains unverified.
 - AAB bundletool validation is not included without a checksum-verified official bundletool binary; workflow reports AAB structurally unverified.
 - Physical-device behavior is not known until owner testing.
