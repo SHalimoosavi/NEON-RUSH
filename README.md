@@ -43,7 +43,7 @@ The Phase 1 import, eight unit tests, separate-process persistence and repositor
 
 ## Android export status
 
-The Android export presets and a manually triggered workflow are being introduced in Phase 1.5. Until a successful workflow run and its logs are recorded, Android APK/AAB export is **NOT RUN**. Any resulting CI APK/AAB is a debug/throwaway-signed test artifact, not a releasable build.
+The Android export presets and a manually triggered workflow are being introduced in Phase 1.5. GitHub requires the workflow file on the default branch before manual dispatch is enabled; because PR #2 remains unmerged, Android APK/AAB export is **NOT RUN**. Any resulting CI APK/AAB is a debug/throwaway-signed test artifact, not a releasable build.
 
 ## Documentation
 

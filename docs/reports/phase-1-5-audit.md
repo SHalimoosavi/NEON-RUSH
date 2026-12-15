@@ -24,7 +24,7 @@ The statuses below are supported by GitHub Actions push and pull-request runs on
 | A3 ignore rules | PASS | Run 49641825143: `PASS: .gitignore covers Godot cache, signing files, Android/build directories and APK/AAB outputs`. |
 | A4 attribution and studio line | PASS | Run 49641825143: `PASS: creator attribution and exact studio/publisher status are present in README, CREDITS and IDENTITY`. |
 | A5 continuity exact next task | PASS | Run 49641825143: `PASS: continuity records the exact Phase 1.5 next task`. |
-| B1 JDK 17 setup | Workflow written; NOT RUN | .github/workflows/android-debug-export.yml |
+| B1 JDK 17 setup | Workflow written; NOT RUN (workflow_dispatch blocked until default-branch merge) | .github/workflows/android-debug-export.yml |
 | B2 SDK package install | Workflow written; NOT RUN; Godot 4.7/4.8 docs discrepancy recorded | docs/decisions/DECISIONS.md |
 | B3 official editor/templates SHA512 | Workflow written; NOT RUN | Android workflow |
 | B4 headless editor settings | Workflow written; NOT RUN | Android workflow |
@@ -58,4 +58,4 @@ Created/developed by Syed Ali Hasan Moosavi; ownership 100%; intended revenue en
 
 ## Exact next task
 
-Owner triggers the Android debug export workflow, then installs the APK on a real Android phone and completes docs/testing/device-test-phase-1-5.md. Phase 2 remains blocked until Claude's separate specification is supplied and Phase 1.5 passes, or the owner approves a waiver recorded in docs/CONTINUITY.md.
+Owner reviews PR #2 and decides whether to merge it; GitHub requires the workflow_dispatch file to exist on the default branch before it can be triggered. After approval/merge, owner runs the Android debug export workflow, then installs the APK on a real Android phone and completes docs/testing/device-test-phase-1-5.md. Phase 2 remains blocked until Claude's separate specification is supplied and Phase 1.5 passes, or the owner approves a waiver recorded in docs/CONTINUITY.md.

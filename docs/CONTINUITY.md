@@ -33,7 +33,7 @@ NEON RUSH: Cyber City. Created and developed by Syed Ali Hasan Moosavi. Ownershi
 
 Phase 1 is merged to main. Merge commit and main HEAD: 21ff9ee04dde647ac7313f9cd2649466b1bbd90c.
 
-Phase 1.5 branch: feature/phase-1-5-android-export, created from that exact main commit. PR is to remain open and unmerged. The Android export workflow is workflow_dispatch-only. If the GitHub integration cannot dispatch it, the owner must use Actions > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
+Phase 1.5 branch: feature/phase-1-5-android-export, created from that exact main commit. PR #2 is to remain open and unmerged. The Android export workflow is workflow_dispatch-only. GitHub requires a workflow_dispatch file to exist on the default branch before the Run workflow button/API can trigger it. Because PR #2 is intentionally unmerged, the workflow cannot yet be dispatched from this feature branch. After the owner approves merging the PR, use Actions > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
 
 ## Phase 1 evidence
 
@@ -64,6 +64,6 @@ See docs/OWNER_DECISIONS.md: repository licence, final package ID, Play Console 
 
 ## Exact next task
 
-Owner: open Actions > Android debug export > Run workflow > select branch feature/phase-1-5-android-export. Wait for the workflow to complete, then install the generated debug APK on a real Android phone and complete every row in docs/testing/device-test-phase-1-5.md. Return the workflow URL/logs and the completed device table (plus optional screenshots/logcat).
+Owner: review PR #2 and decide whether to merge it. GitHub will expose the workflow_dispatch button only after the workflow file exists on main. Once merged, open Actions > Android debug export > Run workflow > select branch feature/phase-1-5-android-export. Then install the generated debug APK on a real Android phone and complete every row in docs/testing/device-test-phase-1-5.md. Return the workflow URL/logs and completed device table (plus optional screenshots/logcat).
 
 Phase 2 may begin only after Claude's separate Phase 2 specification is supplied AND Phase 1.5 has PASS evidence, or the owner explicitly approves a waiver recorded here. Do not begin Phase 2 before both gates are satisfied.

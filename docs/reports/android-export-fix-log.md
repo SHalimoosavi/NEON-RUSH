@@ -11,7 +11,7 @@
 - aapt2 output: NOT RUN.
 - Device test: NOT RUN - awaiting owner.
 
-The owner can trigger the workflow using: Actions tab > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
+GitHub requires a workflow_dispatch workflow file on the default branch before it can be manually triggered. Since PR #2 remains unmerged, no owner click path is currently available. After the owner approves merging PR #2, use Actions tab > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
 
 ## PR validation CI failures (push and pull_request events)
 
