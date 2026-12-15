@@ -33,7 +33,7 @@ def main() -> int:
         readme = copy_root / "README.md"
         readme.write_text(readme.read_text(encoding="utf-8") + "\n" + FORBIDDEN_PROBE + "\n", encoding="utf-8")
         (copy_root / FAKE_SIGNING_NAME).write_bytes(b"not a real keystore")
-        run(["git", "add", "--all"], copy_root)
+        run(["git", "add", "--all", "--force"], copy_root)
         result = subprocess.run(
             [sys.executable, str(copy_root / "tools" / "validate_repo.py")],
             cwd=copy_root, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
