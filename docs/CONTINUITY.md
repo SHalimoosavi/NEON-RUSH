@@ -49,7 +49,7 @@ Phase 1.5 branch: feature/phase-1-5-android-export, created from that exact main
 ## Phase 1.5 execution status
 
 - Validator scope correction and negative self-test: written; awaiting PR CI evidence.
-- Lifecycle API documentation audit: reviewed. No lifecycle notification handler/save hook exists in the inspected scripts; see docs/decisions/DECISIONS.md.
+- Lifecycle API documentation audit: PASS at source/documentation level. game/ui/main_menu.gd saves on Godot 4.7 pause, focus-out and Android Back notifications; actual device delivery remains unverified.
 - Android export_presets.cfg: written with provisional package ID and no keystore paths/passwords.
 - .gitignore: covers keystore/jks/p12, Android build, build output, Godot cache and APK/AAB outputs.
 - Android debug export workflow: written, workflow_dispatch-only, no secrets. NOT TRIGGERED.
