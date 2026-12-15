@@ -1,10 +1,12 @@
 # Credits
 
-## Creator and developer
+## Creator, developer and ownership
 
 Created by: Syed Ali Hasan Moosavi  
 Developed by: Syed Ali Hasan Moosavi  
-Studio/publisher: not assigned.
+Ownership: 100% Syed Ali Hasan Moosavi  
+Revenue entitlement: 100% intended for the owner, after platform fees, taxes and legal obligations  
+Studio/publisher: not assigned
 
 Copyright (c) 2026 Syed Ali Hasan Moosavi. All rights reserved.
 

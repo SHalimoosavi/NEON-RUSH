@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Verify pinned Godot release and download official binary
         shell: bash
@@ -25,8 +25,8 @@ jobs:
           set -euo pipefail
           VERSION="4.7.2-stable"
           ASSET="Godot_v4.7.2-stable_linux.x86_64.zip"
-          API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/${VERSION}"
-          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 "$API_URL" -o release.json
+          API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/$VERSION"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "$API_URL" -o release.json
           test "$(jq -r '.tag_name' release.json)" = "$VERSION"
           ASSET_ID="$(jq -r --arg name "$ASSET" '.assets[] | select(.name == $name) | .id' release.json)"
           SUMS_ID="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .id' release.json)"
@@ -34,8 +34,14 @@ jobs:
           test -n "$SUMS_ID"
           ASSET_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$ASSET_ID"
           SUMS_API="https://api.github.com/repos/godotengine/godot-builds/releases/assets/$SUMS_ID"
-          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$ASSET_API" -o "$ASSET"
-          curl --fail --silent --show-error --location --retry 3 --retry-all-errors --retry-delay 2 -H "Accept: application/octet-stream" "$SUMS_API" -o SHA512-SUMS.txt
+          if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 -H "Accept: application/octet-stream" "$ASSET_API" -o "$ASSET"; then
+            echo "GitHub asset API download failed; retrying the official release download URL."
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/godotengine/godot-builds/releases/download/$VERSION/$ASSET" -o "$ASSET"
+          fi
+          if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 -H "Accept: application/octet-stream" "$SUMS_API" -o SHA512-SUMS.txt; then
+            echo "GitHub checksum API download failed; retrying the official release download URL."
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/godotengine/godot-builds/releases/download/$VERSION/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          fi
           grep -F "$ASSET" SHA512-SUMS.txt > godot.sha512
           test -s godot.sha512
           sha512sum --check godot.sha512
@@ -45,11 +51,9 @@ jobs:
           chmod +x "$GODOT_BIN"
           echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
           "$GODOT_BIN" --version
-          GODOT_VERSION="$("$GODOT_BIN" --version)"
-          echo "Pinned Godot version: $GODOT_VERSION"
-          case "$GODOT_VERSION" in
+          case "$("$GODOT_BIN" --version)" in
             4.7.2.stable.official*) ;;
-            *) echo "Unexpected Godot version: $GODOT_VERSION" >&2; exit 1 ;;
+            *) echo "Unexpected Godot version" >&2; exit 1 ;;
           esac
 
       - name: Import project headlessly
@@ -65,5 +69,17 @@ jobs:
           "$GODOT_BIN" --headless --path . --script res://tests/persistence_write.gd
           "$GODOT_BIN" --headless --path . --script res://tests/persistence_read.gd
 
+  
+  governance:
+    name: Repository policy and negative self-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
       - name: Validate repository governance
         run: python3 tools/validate_repo.py
+
+      - name: Negative-test repository validator
+        run: python3 tools/test_validate_repo_negative.py

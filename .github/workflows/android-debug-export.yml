@@ -1,0 +1,208 @@
+name: Android debug export
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-export:
+    name: Godot 4.7.2 Android APK and throwaway-signed AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            export ANDROID_HOME="${ANDROID_SDK_ROOT:-}"
+          fi
+          test -n "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$SDKMANAGER"
+          echo "Android SDK root: $ANDROID_HOME"
+          java -version
+          java -version 2>&1 | grep -E 'version "17([.]|")'
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.1" \
+            "platforms;android-36" \
+            "build-tools;36.1.0" \
+            "ndk;28.1.13356709" \
+            "cmake;3.10.2.4988404"
+          test -x "$ANDROID_HOME/build-tools/36.1.0/aapt2"
+          echo "Installed Android platform: 36"
+          echo "Installed build-tools: 36.1.0"
+          echo "Installed Godot 4.7 documented NDK: 28.1.13356709"
+          echo "Installed Godot 4.7 documented CMake: 3.10.2.4988404"
+          echo "Also installed platform 35/build-tools 35.0.1 per Godot 4.7 docs; platform 36/build-tools 36.1.0 are present for locked targetSdk 36."
+
+      - name: Download and SHA512-verify Godot editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="4.7.2-stable"
+          EDITOR_ASSET="Godot_v4.7.2-stable_linux.x86_64.zip"
+          TEMPLATES_ASSET="Godot_v4.7.2-stable_export_templates.tpz"
+          API_URL="https://api.github.com/repos/godotengine/godot-builds/releases/tags/$VERSION"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "$API_URL" -o release.json
+          test "$(jq -r '.tag_name' release.json)" = "$VERSION"
+          EDITOR_ID="$(jq -r --arg name "$EDITOR_ASSET" '.assets[] | select(.name == $name) | .id' release.json)"
+          TEMPLATES_ID="$(jq -r --arg name "$TEMPLATES_ASSET" '.assets[] | select(.name == $name) | .id' release.json)"
+          SUMS_ID="$(jq -r '.assets[] | select(.name == "SHA512-SUMS.txt") | .id' release.json)"
+          test -n "$EDITOR_ID" && test -n "$TEMPLATES_ID" && test -n "$SUMS_ID"
+          if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 -H "Accept: application/octet-stream" "https://api.github.com/repos/godotengine/godot-builds/releases/assets/$EDITOR_ID" -o "$EDITOR_ASSET"; then
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/godotengine/godot-builds/releases/download/$VERSION/$EDITOR_ASSET" -o "$EDITOR_ASSET"
+          fi
+          if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 -H "Accept: application/octet-stream" "https://api.github.com/repos/godotengine/godot-builds/releases/assets/$TEMPLATES_ID" -o "$TEMPLATES_ASSET"; then
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/godotengine/godot-builds/releases/download/$VERSION/$TEMPLATES_ASSET" -o "$TEMPLATES_ASSET"
+          fi
+          if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 -H "Accept: application/octet-stream" "https://api.github.com/repos/godotengine/godot-builds/releases/assets/$SUMS_ID" -o SHA512-SUMS.txt; then
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 "https://github.com/godotengine/godot-builds/releases/download/$VERSION/SHA512-SUMS.txt" -o SHA512-SUMS.txt
+          fi
+          grep -F "$EDITOR_ASSET" SHA512-SUMS.txt > editor.sha512
+          grep -F "$TEMPLATES_ASSET" SHA512-SUMS.txt > templates.sha512
+          sha512sum --check editor.sha512
+          sha512sum --check templates.sha512
+          unzip -q "$EDITOR_ASSET" -d godot-editor
+          GODOT_BIN="$(find godot-editor -type f -name 'Godot_v4.7.2-stable_linux.x86_64' -print -quit)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+          case "$("$GODOT_BIN" --version)" in
+            4.7.2.stable.official*) ;;
+            *) echo "Unexpected Godot version" >&2; exit 1 ;;
+          esac
+          TEMPLATE_TMP="$RUNNER_TEMP/godot-templates"
+          TEMPLATE_DEST="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$TEMPLATE_TMP" "$TEMPLATE_DEST"
+          unzip -q "$TEMPLATES_ASSET" -d "$TEMPLATE_TMP"
+          test -d "$TEMPLATE_TMP/templates"
+          cp -a "$TEMPLATE_TMP/templates/." "$TEMPLATE_DEST/"
+          test -s "$TEMPLATE_DEST/android_debug.apk"
+          test -s "$TEMPLATE_DEST/android_release.apk"
+          echo "Installed export templates: 4.7.2.stable"
+
+      - name: Configure Godot Android SDK paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+          "$GODOT_BIN" --headless --editor --path . --quit
+          echo "Godot Java SDK path configured."
+          echo "Godot Android SDK path configured."
+
+      - name: Generate disposable CI signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          STOREPASS="$(openssl rand -hex 24)"
+          echo "::add-mask::$STOREPASS"
+          KEYSTORE="$RUNNER_TEMP/neon-rush-ci-throwaway.keystore"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storepass "$STOREPASS" \
+            -keypass "$STOREPASS" \
+            -alias neonrush-ci \
+            -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=NEON RUSH Temporary CI,O=Temporary Build"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=neonrush-ci"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$STOREPASS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=neonrush-ci"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$STOREPASS"
+          } >> "$GITHUB_ENV"
+          echo "Disposable signing material created in runner temp; credential value was masked."
+
+      - name: Export debug APK and install Gradle build template
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          APK="$PWD/build/NEON-RUSH-${GITHUB_SHA}-debug.apk"
+          "$GODOT_BIN" --headless --path . --install-android-build-template --export-debug "Android APK" "$APK"
+          test -s "$APK"
+          echo "DEBUG_APK=$APK" >> "$GITHUB_ENV"
+          echo "Debug APK export completed."
+
+      - name: Export release-mode AAB with disposable key
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAB="$PWD/build/NEON-RUSH-${GITHUB_SHA}-throwaway-signed.aab"
+          "$GODOT_BIN" --headless --path . --export-release "Android AAB" "$AAB"
+          test -s "$AAB"
+          echo "DEBUG_AAB=$AAB" >> "$GITHUB_ENV"
+          echo "AAB export completed with a disposable CI key; it is not releasable."
+
+      - name: Verify APK metadata and ABI using aapt2
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAPT2="$ANDROID_HOME/build-tools/36.1.0/aapt2"
+          "$AAPT2" dump badging "$DEBUG_APK" | tee "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "name='io.github.shalimoosavi.neonrush'" "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "versionCode='1'" "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "versionName='0.1.0'" "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "minSdkVersion:'24'" "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "targetSdkVersion:'36'" "$RUNNER_TEMP/aapt2-badging.txt"
+          grep -F "native-code: 'arm64-v8a'" "$RUNNER_TEMP/aapt2-badging.txt"
+          {
+            echo "### APK metadata"
+            echo '---'
+            cat "$RUNNER_TEMP/aapt2-badging.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check AAB ZIP entries
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -t "$DEBUG_AAB" >/dev/null
+          unzip -Z1 "$DEBUG_AAB" | grep -Fx "base/manifest/AndroidManifest.xml"
+          unzip -Z1 "$DEBUG_AAB" | grep -E '^base/lib/arm64-v8a/.*[.]so$'
+          echo "AAB structurally unverified: no checksum-verified bundletool is installed."
+          echo "AAB ZIP integrity and expected manifest/native-library entries verified."
+
+      - name: Upload APK and AAB artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neon-rush-android-debug-${{ github.sha }}
+          path: |
+            build/NEON-RUSH-${{ github.sha }}-debug.apk
+            build/NEON-RUSH-${{ github.sha }}-throwaway-signed.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Record artifact safety warning
+        run: |
+          {
+            echo "### Artifact warning"
+            echo "Both outputs are debug/throwaway-signed test artifacts only."
+            echo "The AAB is not a production release and must never be uploaded to Play Console."
+            echo "The temporary signing key is not retained in the repository or workflow artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"

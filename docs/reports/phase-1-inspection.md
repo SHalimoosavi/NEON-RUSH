@@ -29,7 +29,7 @@ GitHub repository metadata reports visibility public and private=false. The owne
 
 ## Initial identity scan
 
-GitHub code searches against the initial default-branch contents for SAYANJALI, NAYAB, LOST ISLANDS, NEXUS and studio/publisher attribution returned no matches. The initial tree had only README.md. A local full-history grep was NOT RUN. No history was rewritten.
+GitHub code searches against the initial default-branch contents for prohibited external association labels, the related project name and studio/publisher attribution returned no matches. The initial tree had only README.md. A local full-history grep was NOT RUN. No history was rewritten.
 
 ## Toolchain
 
