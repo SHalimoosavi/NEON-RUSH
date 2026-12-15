@@ -30,12 +30,13 @@ Every failed push workflow observed during the multi-commit GitHub API update se
 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640903555 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640911020 | FAIL | Godot download step; repeated `curl: (22) ... 403` | Transient HTTP 403 from official Godot release asset download endpoint. |
 | https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49640934924 | FAIL | Validator log flagged the same three labels at docs/reports/phase-1-inspection.md:32 | Same historical-report false positive; exact allowlist policy is retained. |
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641086683 | FAIL | Godot download step; `curl: (22) The requested URL returned error: 403` repeated after retries | Transient HTTP 403 from official Godot release asset download endpoint. |
 
 The Godot import, all eight unit tests and both separate-process persistence scripts passed in the runs that reached those steps. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
 
 ## Repair history and current state
 
-The historical report sentence has been rewritten to describe the scan without reproducing prohibited labels. The validator retains a single exact allowlisted identity-rule sentence in docs/IDENTITY.md; the broad inspection-report exception was not restored.
+The historical report sentence has been rewritten to describe the scan without reproducing prohibited labels. The validator has also been separated into an independent CI job so its normal and negative tests can complete even if the Godot release download job encounters a transient HTTP failure. Godot downloads now retry longer and fall back to the official release download URL; SHA512 verification remains mandatory. The validator retains a single exact allowlisted identity-rule sentence in docs/IDENTITY.md; the broad inspection-report exception was not restored.
 
 No Android export repair rounds have been run. The six-round repair limit applies if an Android export run is later triggered and fails. Record every Android workflow run URL, exact failing step and cause below.
 
