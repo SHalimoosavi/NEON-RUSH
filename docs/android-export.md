@@ -10,7 +10,7 @@ The workflow is .github/workflows/android-debug-export.yml. It is manually trigg
 
 Godot 4.7's Android export documentation recommends OpenJDK 17 and lists Android platform 35, build-tools 35.0.1, NDK r28b (28.1.13356709) and CMake 3.10.2.4988404. Godot 4.8 documentation lists platform 36, build-tools 36.1.0, NDK 29.0.14206865 and CMake 3.22.1.
 
-The project has a locked targetSdk 36 and the owner requested platform 36/build-tools 36.1.0/NDK 29.x. The workflow installs platform 36, build-tools 36.1.0, NDK 29.0.14206865 and CMake 3.22.1 with JDK 17. The newer package set is documented by Godot 4.8, not by the pinned Godot 4.7 page. Its compatibility with Godot 4.7.2 must be established by a successful export run; it is not assumed.
+The project has a locked targetSdk 36. The workflow installs the Godot 4.7-documented NDK 28.1.13356709 and CMake 3.10.2.4988404, plus the Godot 4.7 documented platform 35/build-tools 35.0.1 and the platform 36/build-tools 36.1.0 packages needed for targetSdk 36 and aapt2 verification. NDK 29 is not selected because Godot 4.7.2 documentation specifies NDK 28.1.13356709. Platform 36/build-tools 36.1.0 are documented on the Godot 4.8 page, not the pinned Godot 4.7 page. Compatibility with Godot 4.7.2 must be established by a successful export run; it is not assumed.
 
 ## Workflow design
 
