@@ -39,7 +39,7 @@ Repository governance checks:
     python3 tools/validate_repo.py
     python3 tools/test_validate_repo_negative.py
 
-The Phase 1 import, eight unit tests, separate-process persistence and repository validator have passing GitHub Actions evidence recorded in docs/reports/ci-fix-log.md. The negative validator self-test and additional Phase 1.5 governance assertions passed in GitHub Actions run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641287881.
+The Phase 1 import, eight unit tests, separate-process persistence and repository validator have passing GitHub Actions evidence recorded in docs/reports/ci-fix-log.md. The negative validator self-test and additional Phase 1.5 governance assertions passed in GitHub Actions run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641589173.
 
 ## Android export status
 

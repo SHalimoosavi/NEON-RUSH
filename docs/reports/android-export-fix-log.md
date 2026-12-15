@@ -13,7 +13,7 @@
 
 The owner can trigger the workflow using: Actions tab > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
 
-## PR validation CI failures
+## PR validation CI failures (push and pull_request events)
 
 Every failed push workflow observed during the multi-commit GitHub API update sequence is recorded below. The failures were not Android export runs.
 
@@ -34,7 +34,20 @@ Every failed push workflow observed during the multi-commit GitHub API update se
 
 The final successful push workflow for the Phase 1.5 source head is https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641287881 — SUCCESS. Log evidence: `Godot_v4.7.2-stable_linux.x86_64.zip: OK`; `4.7.2.stable.official.ed1daf0bf`; `PHASE1_TESTS: 8 passed, 0 failed, 8 total`; `A5_WRITE: master_volume=0.37 persisted`; `A5_READ: master_volume=0.37 restored in a separate process`; `PASS: repository validation completed; 51 tracked paths inspected`; and `PASS: negative self-test confirmed both injected violations are rejected`. The negative-test output explicitly logged the injected forbidden README term and fake `negative-test.keystore` as FAIL conditions, then the test itself returned PASS because both were rejected.
 
-The Godot import, all eight unit tests and both separate-process persistence scripts passed in the successful run. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
+| https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641301240 | FAIL (pull_request) | Godot download step; HTTP 403 from both the GitHub asset API and the official browser download fallback after retries | Transient/host-side release asset access failure; the governance job still passed independently. |
+
+The final current-head CI evidence is:
+- Push workflow: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641577588 — SUCCESS.
+- Pull-request workflow: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49641589173 — SUCCESS.
+- Both runs tested commit 02436a56c42bbcca3d7cb78d2da1de6704fccc3e.
+- Godot release checksum: `Godot_v4.7.2-stable_linux.x86_64.zip: OK`; version: `4.7.2.stable.official.ed1daf0bf`.
+- Unit tests: `PHASE1_TESTS: 8 passed, 0 failed, 8 total`.
+- A5: `A5_WRITE: master_volume=0.37 persisted`; `A5_READ: master_volume=0.37 restored in a separate process`.
+- Governance: `PASS: repository validation completed; 51 tracked paths inspected`.
+- A2-A5 assertions: lifecycle notification API, safe preset, ignore coverage, attribution and continuity all emitted PASS lines.
+- Negative test: injected README forbidden term and `negative-test.keystore` were detected; `PASS: negative self-test confirmed both injected violations are rejected`.
+
+The Godot import, all eight unit tests and both separate-process persistence scripts passed in the successful current-head runs. The governance step failed on the historical report wording; the negative self-test was skipped after that failure. The three Godot-download failures stopped before import/tests.
 
 ## Repair history and current state
 
