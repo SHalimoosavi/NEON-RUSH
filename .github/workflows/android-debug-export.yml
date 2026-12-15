@@ -39,15 +39,18 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.1" \
             "platforms;android-36" \
             "build-tools;36.1.0" \
-            "ndk;29.0.14206865" \
-            "cmake;3.22.1"
+            "ndk;28.1.13356709" \
+            "cmake;3.10.2.4988404"
           test -x "$ANDROID_HOME/build-tools/36.1.0/aapt2"
           echo "Installed Android platform: 36"
           echo "Installed build-tools: 36.1.0"
-          echo "Installed NDK: 29.0.14206865"
-          echo "Installed CMake: 3.22.1"
+          echo "Installed Godot 4.7 documented NDK: 28.1.13356709"
+          echo "Installed Godot 4.7 documented CMake: 3.10.2.4988404"
+          echo "Also installed platform 35/build-tools 35.0.1 per Godot 4.7 docs; platform 36/build-tools 36.1.0 are present for locked targetSdk 36."
 
       - name: Download and SHA512-verify Godot editor and export templates
         shell: bash
