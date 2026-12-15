@@ -4,17 +4,18 @@
 
 ## Project identity
 
-NEON RUSH: Cyber City. Created and developed by Syed Ali Hasan Moosavi. 100% owner ownership and intended revenue entitlement, subject to legal obligations and platform deductions. Studio/publisher not assigned. See docs/IDENTITY.md for the locked identity block.
+NEON RUSH: Cyber City. Created and developed by Syed Ali Hasan Moosavi. Ownership is 100% Syed Ali Hasan Moosavi. Revenue entitlement is 100% intended for the owner after platform fees, taxes and legal obligations. Studio/publisher: not assigned. No association with any other named company, studio or game franchise is authorized. See docs/IDENTITY.md for the locked identity block.
 
 ## Locked concept and technology
 
 - Independent Android 3D arcade racing game.
 - Godot 4.7.2 stable pinned in .godot-version; GDScript-first.
-- Mobile renderer default; no benchmark-based renderer decision in Phase 1.
-- Landscape orientation.
-- Offline-first. Online adapters are null/inactive; no online SDKs or backend.
+- Mobile renderer; landscape orientation.
+- Target SDK 36; minimum SDK 24.
+- Offline-first. No online SDKs or backend.
 - No paid services, credentials, third-party assets or recurring infrastructure.
 - No repository licence selected.
+- No secrets, keystores or signing credentials committed.
 
 ## Repository structure
 
@@ -24,61 +25,45 @@ NEON RUSH: Cyber City. Created and developed by Syed Ali Hasan Moosavi. 100% own
 - data: future data resources.
 - assets: asset register; no game assets included.
 - tests: headless persistence and adapter tests.
-- tools: repository validation.
-- docs: governance, decisions, roadmap and reports.
-- .github/workflows: CI validation.
+- tools: repository validation and negative self-test.
+- docs: governance, decisions, roadmap, device test kit and reports.
+- .github/workflows: validation and manually triggered Android export.
 
-## Current phase
+## Current phase and branch
 
-Phase 1 — Project foundation. PR #1 is open from feature/phase-1-foundation into main. It is not complete or approved. Do not merge until all acceptance criteria have evidence and the owner reviews it.
+Phase 1 is merged to main. Merge commit and main HEAD: 21ff9ee04dde647ac7313f9cd2649466b1bbd90c.
 
-## Completed work and evidence
+Phase 1.5 branch: feature/phase-1-5-android-export, created from that exact main commit. PR is to remain open and unmerged. The Android export workflow is workflow_dispatch-only. If the GitHub integration cannot dispatch it, the owner must use Actions > Android debug export > Run workflow > branch feature/phase-1-5-android-export.
 
-- Repository inspection and visibility check: docs/reports/phase-1-inspection.md.
-- Connector write test commit: 835d3b32727191272e269a8e82b0b20cee0e04fc.
-- Godot 4.7.2 official release exists; GitHub Actions verified the downloaded asset against the official SHA512-SUMS.txt.
-- Godot 4.7.2 headless import passed: workflow run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49318526265.
-- All eight headless unit tests passed in that run: save/load round trip, checksum mismatch detection with backup fallback, corrupted-main backup recovery, interrupted-write safety, v0-to-v1 migration, settings clamp/persist, null adapter unavailability and non-empty version.
-- Cross-process settings persistence did not run successfully: persistence_write.gd failed compilation because SettingsService is not a recognized identifier in --script mode. See run https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49318526265.
-- CI fix history and every observed failed workflow URL: docs/reports/ci-fix-log.md.
+## Phase 1 evidence
 
-## Outstanding tasks
+- Final push CI: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49326546045 — SUCCESS.
+- Final pull-request CI: https://github.com/SHalimoosavi/NEON-RUSH/actions/runs/49326557472 — SUCCESS.
+- Godot 4.7.2 official download and SHA512 verification: PASS.
+- Headless import: PASS.
+- Unit tests: 8 passed, 0 failed.
+- A5 separate-process settings persistence: PASS.
+- Repository governance validator: PASS.
+- Android export and physical-device test were NOT RUN in Phase 1.
 
-- Fix the A5 persistence harness by explicitly instantiating SaveService and SettingsService in each --script process rather than referring to autoload singleton identifiers. Do this in a new commit; do not exceed the six-round repair limit already reached in this execution.
-- Rerun CI and capture the two-process write/read output.
-- Run tools/validate_repo.py in CI and capture its output. It was skipped after A5 failed.
-- Obtain a green pull_request workflow run.
-- A7 Android export: NOT RUN; no export workflow was added because validation is not green.
-- Review the project UI and all identity/governance files.
-- Owner review and merge only after all acceptance criteria pass.
+## Phase 1.5 execution status
 
-## Known bugs and risks
+- Validator scope correction and negative self-test: written; awaiting PR CI evidence.
+- Lifecycle API documentation audit: reviewed. No lifecycle notification handler/save hook exists in the inspected scripts; see docs/decisions/DECISIONS.md.
+- Android export_presets.cfg: written with provisional package ID and no keystore paths/passwords.
+- .gitignore: covers keystore/jks/p12, Android build, build output, Godot cache and APK/AAB outputs.
+- Android debug export workflow: written, workflow_dispatch-only, no secrets. NOT TRIGGERED.
+- APK/AAB exports: NOT RUN.
+- aapt2 metadata output: NOT RUN.
+- AAB bundletool verification: NOT RUN; if workflow succeeds without bundletool, it must report AAB structurally unverified.
+- Owner physical-device test: NOT RUN - awaiting owner.
 
-- A5 test harness compile error: Identifier not found: SettingsService in tests/persistence_write.gd when run with --script.
-- Save/load checksum and recovery tests now pass 8/8 in the latest observed test run.
-- Repository validator has not yet executed in CI.
-- Android export toolchain and package settings remain unverified.
-- The provisional package identifier is not approved for first Play upload.
-- Physical-device test: NOT RUN.
+## Open owner decisions
 
-## Test results
-
-- Godot 4.7.2 headless import: PASS, run 49318526265.
-- Headless unit tests: PASS, 8 passed / 0 failed, run 49318526265.
-- Cross-process settings persistence: FAIL, script compile error, run 49318526265.
-- Repository validator: NOT RUN (skipped after A5 failure).
-- Android export: NOT RUN.
-- Physical-device test: NOT RUN.
-
-## Architectural decisions
-
-- JSON envelope with canonical payload_json text and SHA-256 over the exact UTF-8 payload bytes.
-- Temporary write, rolling backup, then rename replacement.
-- Schema v0 to v1 migration path.
-- Settings service persists through SaveService and emits change signals.
-- Optional online capabilities use explicit unavailable null adapters.
-- Custom headless test runner; no third-party test framework dependency.
+See docs/OWNER_DECISIONS.md: repository licence, final package ID, Play Console account and creation date, ads in v1.0 versus v1.1, public developer name, and privacy-policy hosting.
 
 ## Exact next task
 
-Fix the A5 cross-process persistence scripts to instantiate SaveService and SettingsService explicitly in both processes, then rerun the Phase 1 CI workflow. Do not begin Phase 2.
+Owner: open Actions > Android debug export > Run workflow > select branch feature/phase-1-5-android-export. Wait for the workflow to complete, then install the generated debug APK on a real Android phone and complete every row in docs/testing/device-test-phase-1-5.md. Return the workflow URL/logs and the completed device table (plus optional screenshots/logcat).
+
+Phase 2 may begin only after Claude's separate Phase 2 specification is supplied AND Phase 1.5 has PASS evidence, or the owner explicitly approves a waiver recorded here. Do not begin Phase 2 before both gates are satisfied.
