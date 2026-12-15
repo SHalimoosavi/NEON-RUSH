@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Phase 1 repository governance requirements."""
+"""Validate tracked repository governance requirements."""
 from __future__ import annotations
 import pathlib
 import re
@@ -8,6 +8,11 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FORBIDDEN = ("SAYA" + "NJALI", "NAY" + "AB", "LOST " + "ISLANDS")
+ALLOWED_IDENTITY_LINES = {
+    "docs/IDENTITY.md": {
+        "Must not be associated with SAYANJALI NEXUS PRIVATE LIMITED, NAYAB GAMES or LOST ISLANDS (no names, branding, assets, story, code or copy)."
+    }
+}
 SECRET_PATTERNS = [
     re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
@@ -15,6 +20,7 @@ SECRET_PATTERNS = [
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"""(?i)(?:password|passwd|api[_-]?key|access[_-]?token)\s*[:=]\s*["'][^"']{8,}["']"""),
 ]
+SIGNING_SUFFIXES = {".keystore", ".jks", ".p12"}
 
 
 def main() -> int:
@@ -28,38 +34,46 @@ def main() -> int:
     except (OSError, subprocess.CalledProcessError) as exc:
         print("FAIL: cannot enumerate tracked files:", exc)
         return 1
-    for name in filter(None, tracked):
+
+    tracked_paths = list(filter(None, tracked))
+    for name in tracked_paths:
         path = pathlib.PurePosixPath(name)
-        if path.suffix.lower() in {".keystore", ".jks", ".p12"}:
+        if path.suffix.lower() in SIGNING_SUFFIXES:
             errors.append(f"signing material is tracked: {name}")
         if path.name.startswith(".env"):
             errors.append(f"environment file is tracked: {name}")
+        for term in FORBIDDEN:
+            if term.casefold() in name.casefold():
+                errors.append(f"forbidden association term {term!r} in tracked path: {name}")
+
         full = ROOT / name
         if not full.is_file():
+            errors.append(f"tracked file is missing from worktree: {name}")
             continue
         try:
-            content = full.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
+            content = full.read_bytes().decode("utf-8", errors="replace")
+        except OSError as exc:
+            errors.append(f"cannot read tracked file {name}: {exc}")
             continue
+
         for pattern in SECRET_PATTERNS:
             if pattern.search(content):
                 errors.append(f"possible secret pattern in tracked file: {name}")
                 break
-        for term in FORBIDDEN:
-            if term.casefold() not in content.casefold():
+
+        allowed_lines = ALLOWED_IDENTITY_LINES.get(name, set())
+        for line_no, line in enumerate(content.splitlines(), 1):
+            if line.strip() in allowed_lines:
                 continue
-            for line_no, line in enumerate(content.splitlines(), 1):
-                if term.casefold() not in line.casefold():
-                    continue
-                allowed_report = name == "docs/reports/phase-1-inspection.md"
-                allowed_identity = name == "docs/IDENTITY.md" and "must not be associated with" in line.casefold()
-                if not (allowed_report or allowed_identity):
+            for term in FORBIDDEN:
+                if term.casefold() in line.casefold():
                     errors.append(f"forbidden association term {term!r} at {name}:{line_no}")
+
     if errors:
         for error in errors:
             print("FAIL:", error)
         return 1
-    print(f"PASS: repository validation completed; {len(tracked) - 1} tracked paths inspected")
+    print(f"PASS: repository validation completed; {len(tracked_paths)} tracked paths inspected")
     print("PASS: project.godot and assets/ASSETS.md exist")
     print("PASS: no forbidden associations, tracked signing files, or recognized secret patterns")
     return 0
